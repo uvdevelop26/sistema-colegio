@@ -1,58 +1,159 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Sistema de Gestión Escolar
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplicación web desarrollada con **Laravel (PHP)**, **Inertia.js** y **Vue 3**, utilizando **Tailwind CSS** para el diseño de la interfaz y **MySQL** como sistema de gestión de bases de datos.
 
-## About Laravel
+## Requisitos previos
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Antes de instalar el proyecto, asegúrate de tener instaladas las siguientes herramientas:
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **XAMPP:** versión 3.3 o compatible, con PHP 8.4.
+- **Composer:** gestor de dependencias de PHP.
+- **Node.js:** versión 26.13.0.
+- **npm:** versión 11.20.0.
+- **Git:** para clonar el repositorio.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+> Es recomendable utilizar las mismas versiones indicadas para evitar posibles incompatibilidades.
 
-## Learning Laravel
+## 1. Clonar el repositorio
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+Abre una terminal y ejecuta el siguiente comando:
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/uvdevelop26/sistema-colegio.git
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Luego, ingresa a la carpeta del proyecto:
 
-## Contributing
+```bash
+cd sistema-colegio
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## 2. Instalar las dependencias de PHP
 
-## Code of Conduct
+Ejecuta el siguiente comando para instalar las dependencias del proyecto:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+composer install
+```
 
-## Security Vulnerabilities
+## 3. Instalar las dependencias de JavaScript
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Ejecuta:
 
-## License
+```bash
+npm install
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Esto instalará las dependencias necesarias para trabajar con Vue 3, Inertia.js, Vite y los demás paquetes del frontend.
+
+## 4. Configurar las variables de entorno
+
+Crea una copia del archivo de configuración `.env.example` y renómbrala como `.env`.
+
+Ejecuta:
+
+```bash
+copy .env.example .env
+```
+
+> Este comando está pensado para ejecutarse en Windows. En Linux o macOS puedes utilizar `cp .env.example .env`.
+
+## 5. Configurar la base de datos
+
+1. Abre el panel de control de XAMPP.
+2. Inicia el servicio **MySQL**.
+3. Ingresa a phpMyAdmin desde tu navegador: http://localhost/phpmyadmin
+4. Crea una nueva base de datos con el nombre que prefieras.
+
+Luego, abre el archivo `.env` y configura los siguientes parámetros según los datos de tu base de datos:
+
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=nombre_de_tu_base_de_datos
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+> Si tu servidor MySQL utiliza una contraseña, debes especificarla en `DB_PASSWORD`.
+
+## 6. Generar la clave de la aplicación
+
+Ejecuta:
+
+```bash
+php artisan key:generate
+```
+
+Este comando generará automáticamente la clave de seguridad de Laravel en el archivo `.env`.
+
+## 7. Ejecutar las migraciones y los seeders
+
+Para crear las tablas de la base de datos y cargar los datos iniciales del sistema, ejecuta:
+
+```bash
+php artisan migrate:fresh --seed
+```
+
+Este comando realiza dos operaciones:
+
+- **migrate:fresh:** elimina las tablas existentes y vuelve a ejecutar todas las migraciones.
+- **--seed:** ejecuta los seeders para insertar los datos iniciales del sistema.
+
+> **Importante:** Este comando elimina todas las tablas y los datos existentes de la base de datos seleccionada. Utilízalo únicamente cuando estés configurando el proyecto desde cero.
+
+## 8. Ejecutar el proyecto
+
+Para iniciar correctamente la aplicación, necesitas abrir dos terminales dentro de la carpeta del proyecto.
+
+**Terminal 1: iniciar el servidor de desarrollo del frontend**
+
+```bash
+npm run dev
+```
+
+Este comando inicia Vite y permite compilar los recursos de Vue y CSS durante el desarrollo.
+
+**Terminal 2: iniciar el servidor de Laravel**
+
+```bash
+php artisan serve
+```
+
+Una vez iniciados ambos servidores, abre el siguiente enlace en tu navegador:
+
+http://127.0.0.1:8000
+
+¡Listo! Ya puedes utilizar el sistema.
+
+---
+
+## Comandos adicionales
+
+Si realizas cambios en las migraciones y necesitas reconstruir la base de datos junto con los datos iniciales:
+
+```bash
+php artisan migrate:fresh --seed
+```
+
+Para generar una versión optimizada de los recursos frontend:
+
+```bash
+npm run build
+```
+
+## Tecnologías utilizadas
+
+- **Backend:** Laravel.
+- **Frontend:** Vue 3.
+- **Integración frontend/backend:** Inertia.js.
+- **Estilos:** Tailwind CSS.
+- **Compilación de recursos:** Vite.
+- **Base de datos:** MySQL.
+- **Gestor de dependencias PHP:** Composer.
+- **Gestor de dependencias JavaScript:** npm.
+
+---
+
+**Desarrollado con Laravel + Inertia.js + Vue 3.**
