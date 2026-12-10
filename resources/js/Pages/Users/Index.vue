@@ -66,7 +66,7 @@ const ejecutarBusqueda = () => {
         route('users.index'),
         { search: form.search.trim() || undefined },
         {
-            preserveState: true,    
+            preserveState: true,
             preserveScroll: true,
             replace: true,
         }
@@ -103,43 +103,51 @@ const estadoBadgeClass = (estadoName) => {
 
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 h-full w-full overflow-y-auto">
             <!-- buscar y agregar barra -->
-            <div class="mb-5 flex flex-wrap items-center md:flex-nowrap">
-                <div class="relative mr-3 block w-full max-w-2xl">
-                    <label for="search_user" class="text-gray-600 text-sm relative block">
-                        <!-- ícono buscar -->
-                        <icon name="search"
-                            class="absolute left-2.5 top-1/2 -translate-y-1/2 z-10 w-4 h-4 fill-sky-700" />
-                        <!-- input -->
-                        <input id="search_user" v-model="form.search" type="text" name="search_user" autocomplete="off"
-                            placeholder="Buscar por usuario o nombre..." @focus="mostrarSugerencias = true"
-                            @input="mostrarSugerencias = true" @keydown.enter.prevent="ejecutarBusqueda"
-                            @keydown.esc="mostrarSugerencias = false"
-                            class="border-gray-300 w-full pl-8 pr-4 py-2 focus:border-sky-600 focus:ring-sky-600 rounded-md shadow-sm placeholder:text-xs placeholder:italic" />
-                        <!-- botón buscar -->
-                        <!-- <button type="button" class="absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer">                      
-                            </button> -->
-                    </label>
-                    <ul v-if="sugerencias.length > 0"
-                        class="absolute z-20 mt-1 w-full bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-y-auto divide-y divide-gray-100">
-                        <li v-for="item in sugerencias" :key="item.id" @mousedown.prevent="seleccionarSugerencia(item)"
-                            class="px-3 py-2 cursor-pointer hover:bg-sky-50 flex items-center justify-between text-sm">
-                            <div>
-                                <p class="font-medium text-gray-800">{{ item.nombreCompleto || 'Sin nombre' }}</p>
-                                <p class="text-xs text-gray-500">@{{ item.username }}</p>
-                            </div>
-                            <span class="text-xs text-sky-600 font-medium">Seleccionar</span>
-                        </li>
-                    </ul>
+            <div class="mb-3 md:flex md:items-center md:gap-3">
+                <div class="flex flex-col gap-1 md:flex-row md:w-full">
+                    <div class="relative md:flex-1">
+                        <label for="search_user" class="text-gray-600 text-sm relative block">
+                            <icon name="search"
+                                class="absolute left-2.5 top-1/2 -translate-y-1/2 z-10 w-4 h-4 fill-sky-700" />
+                            <input id="search_user" v-model="form.search" type="text" name="search_user"
+                                autocomplete="off" placeholder="Buscar por usuario o nombre..."
+                                @focus="mostrarSugerencias = true" @input="mostrarSugerencias = true"
+                                @keydown.enter.prevent="ejecutarBusqueda" @keydown.esc="mostrarSugerencias = false"
+                                class="border-gray-300 w-full pl-8 pr-4 py-2 focus:border-sky-600 focus:ring-sky-600 rounded-md shadow-sm placeholder:text-xs placeholder:italic" />
+                        </label>
+                        <ul v-if="sugerencias.length > 0"
+                            class="absolute z-20 mt-1 w-full bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-y-auto divide-y divide-gray-100">
+                            <li v-for="item in sugerencias" :key="item.id"
+                                @mousedown.prevent="seleccionarSugerencia(item)"
+                                class="px-3 py-2 cursor-pointer hover:bg-sky-50 flex items-center justify-between text-sm">
+                                <div>
+                                    <p class="font-medium text-gray-800">{{ item.nombreCompleto || 'Sin nombre' }}</p>
+                                    <p class="text-xs text-gray-500">@{{ item.username }}</p>
+                                </div>
+                                <span class="text-xs text-sky-600 font-medium">Seleccionar</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="relative md:flex-1">
+                        <label for="search_user" class="text-gray-600 text-sm relative block">
+                            <icon name="search"
+                                class="absolute left-2.5 top-1/2 -translate-y-1/2 z-10 w-4 h-4 fill-sky-700" />
+                            <input id="search_user" type="text" name="search_user" autocomplete="off"
+                                placeholder="filtrar por rol del usuario"
+                                class="border-gray-300 w-full pl-8 pr-4 py-2 focus:border-sky-600 focus:ring-sky-600 rounded-md shadow-sm placeholder:text-xs placeholder:italic" />
+                        </label>
+                    </div>
                 </div>
-                <!-- buscar -->
-                <PrimaryButton type="button" class="shrink-0 mt-1 md:mt-0" @click="ejecutarBusqueda">
-                    <span class="relative z-10 text-xs font-semibold">&nbsp;Buscar</span>
-                </PrimaryButton>
-                <!-- agregar nuevo -->
-                <GradientLink href="/users/create" class="shrink-0 mt-1 ml-auto md:mt-0">
-                    <icon name="plus" class="relative z-10 block w-2 h-2 fill-white" />
-                    <span class="relative z-10 text-xs font-semibold">&nbsp;Agregar</span>
-                </GradientLink>
+                <!-- buscar y agregar -->
+                <div class="text-end md:shrink-0">
+                    <PrimaryButton type="button" class="shrink-0 mr-1" @click="ejecutarBusqueda">
+                        <span class="relative z-10 text-xs font-semibold">&nbsp;Buscar</span>
+                    </PrimaryButton>
+                    <GradientLink href="/users/create" class="shrink-0 mt-1 ml-auto md:mt-0">
+                        <icon name="plus" class="relative z-10 block w-2 h-2 fill-white" />
+                        <span class="relative z-10 text-xs font-semibold">&nbsp;Agregar</span>
+                    </GradientLink>
+                </div>
             </div>
             <!-- tabla -->
             <div class="overflow-hidden sm:rounded-lg">

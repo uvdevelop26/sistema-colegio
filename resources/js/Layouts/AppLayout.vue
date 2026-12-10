@@ -300,7 +300,7 @@ const toggleSubmenu = (menuName) => {
                             </ul>
                         </li>
                         <!-- matriculaciones -->
-                         <li>
+                        <li>
                             <button
                                 class="w-full inline-flex px-2 py-2 rounded-2xl text-sm leading-5 items-center justify-between group hover:bg-sky-600 group"
                                 @click="toggleSubmenu('matriculaciones')">
@@ -327,6 +327,16 @@ const toggleSubmenu = (menuName) => {
                                 </li>
                             </ul>
                         </li>
+                        <!-- acciones -->
+                        <li class="py-1 mt-1 text-xs text-gray-600">ACCIONES</li>
+                        <li>
+                            <NavLink :href="route('asistencias.index')" :active="route().current('asistencias.index')" class="group">
+                                <Icon class="w-4 h-auto mr-3 group-hover:fill-white group-focus:fill-white"
+                                    name="abrir_caja"
+                                    :class="route().current('asistencias.abrir') ? 'fill-white' : 'fill-gray-400'" />
+                                Asistencias
+                            </NavLink>
+                        </li>
                         <!-- transacciones -->
                         <li class="py-1 mt-1 text-xs text-gray-600">TRANSACCIONES</li>
                         <!-- abrir caja -->
@@ -347,7 +357,6 @@ const toggleSubmenu = (menuName) => {
                                 Cerrar Caja
                             </NavLink>
                         </li>
-                        
                     </ul>
                 </div>
             </nav>
@@ -413,7 +422,7 @@ const toggleSubmenu = (menuName) => {
                     </div>
                 </header>
                 <!-- Page Content -->
-                <main class="w-full h-full pt-12 overflow-y-auto bg-gray-200">
+                <main class="w-full h-full pt-12 pb-5 overflow-y-auto bg-gray-200">
                     <slot />
                 </main>
             </div>

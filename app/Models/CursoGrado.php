@@ -31,7 +31,7 @@ class CursoGrado extends Model
 
     public function matriculaciones()
     {
-        return $this->hasMany(Matriculacione::class, 'curso_materia_id');
+        return $this->hasMany(Matriculacione::class, 'curso_grado_id');
     }
 
     public function scopeFilter($query, array $filters)

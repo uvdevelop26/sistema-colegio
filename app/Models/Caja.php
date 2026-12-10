@@ -25,4 +25,9 @@ class Caja extends Model
     {
         return $this->belongsTo(Cajero::class, 'cajero_id');
     }
+
+    public function cobros()
+    {
+        return $this->hasMany(Cobro::class, 'caja_id');
+    }
 }

@@ -41,4 +41,14 @@ class Matriculacione extends Model
     {
         return $this->hasMany(Cuota::class, 'matriculacione_id');
     }
+
+    public function cobros()
+    {
+        return $this->hasMany(Cobro::class, 'matriculacione_id');
+    }
+
+    public function asistencias()
+    {
+        return $this->hasMany(Asistencia::class, 'matriculacione_id');
+    }
 }

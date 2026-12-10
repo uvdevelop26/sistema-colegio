@@ -26,4 +26,9 @@ class Padre extends Model
     {
         return $this->hasMany(Matriculacione::class, 'padre_id');
     }
+
+    public function cobros()
+    {
+        return $this->hasMany(Cobro::class, 'padre_id');
+    }
 }

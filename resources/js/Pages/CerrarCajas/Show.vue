@@ -9,6 +9,7 @@ import Icon from '@/Components/Icon.vue';
 import SelectInput from "@/Components/SelectInput.vue";
 import TextArea from '@/Components/TextArea.vue';
 import LoadingButton from '@/Components/LoadingButton.vue';
+import TextDateInput from "@/Components/TextDateInput.vue";
 
 const props = defineProps({
     caja: {
@@ -62,7 +63,7 @@ const update = () => {
                 </h2>
             </template>
 
-            <div class="max-w-4xl sm:px-6 lg:px-8 h-full w-full overflow-y-auto">
+            <div class="max-w-4xl sm:px-6 lg:px-8 h-full w-full">
                 <div class="bg-white overflow-hidden shadow-xl sm:rounded-lg">
                     <div class="px-6 lg:px-8 w-full">
                         <form @submit.prevent="update" class="w-full">
@@ -108,7 +109,7 @@ const update = () => {
                                         </option>
                                     </select-input>
                                     <!-- fecha cierre -->
-                                    <text-input type="date" class="pb-8 w-full lg:w-1/2" label="Fecha Cierre"
+                                    <text-date-input type="date" class="pb-8 w-full lg:w-1/2" label="Fecha Cierre"
                                         v-model="form.fecha_cierre" id="fecha_cierre" is-mandatory :error="errors.fecha_cierre"" />    
                                 </div>
                             </div>

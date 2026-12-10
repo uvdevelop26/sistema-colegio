@@ -47,7 +47,7 @@ const fechaApertura = (fechaApertura) => {
                 <Link :href="route('cajas.abrir')" class="hover:text-rose-200">Cajas Abiertas </Link>
             </h2>
         </template>
-        <div class="max-w-4xl sm:px-6 lg:px-8 h-full w-full overflow-y-auto">
+        <div class="max-w-4xl sm:px-6 lg:px-8 h-full w-full">
             <div class="flex items-center justify-between mb-6">
                 <TextInput v-if="esCajaAbierta === true" id="search" type="text" class="mr-3 block w-full max-w-md" placeholder="Buscar cajas..."
                     autocomplete="search" />
@@ -152,7 +152,7 @@ const fechaApertura = (fechaApertura) => {
                                     </span>
                                     Cobro de Matrículas
                                 </Link>
-                                <Link
+                                <Link :href="route('cobros.cuotas.create', caja.id)"
                                     class="inline-flex w-full py-2 text-white font-medium text-sm relative overflow-hidden justify-center rounded-2xl bg-escuela-gradiente shadow transition group">
                                     <!-- Capa blanca transparente en hover -->
                                     <span aria-hidden="true"

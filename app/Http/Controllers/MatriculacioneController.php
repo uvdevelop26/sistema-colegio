@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\Alumno;
+use App\Models\Ciudade;
 use App\Models\CursoGrado;
 use App\Models\Matriculacione;
 use App\Models\Padre;
+use App\Models\Paise;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Redirect;
 use Inertia\Inertia;
@@ -32,24 +34,33 @@ class MatriculacioneController extends Controller
     public function create()
     {
         $alumnos = Alumno::query()
-            ->with('persona:id,nombre,apellido')
+            ->with('persona:id,nombre,apellido,numero_documento')
             ->orderBy('id')
             ->get(['id', 'persona_id']);
 
         $padres = Padre::query()
-            ->with('persona:id,nombre,apellido')
+            ->with('persona:id,nombre,apellido,numero_documento')
             ->orderBy('id')
             ->get(['id', 'persona_id']);
 
         $cursoGrados = CursoGrado::query()
             ->orderBy('id')
+            ->get(['id', 'nombre', 'turno']);
+
+        $ciudades = Ciudade::query()
+            ->orderBy('nombre')
             ->get(['id', 'nombre']);
 
+        $paises = Paise::query()
+            ->orderBy('nombre')
+            ->get(['id', 'nombre']);
 
         return Inertia::render('Matriculaciones/Create', [
             'alumnos' => $alumnos,
             'padres' => $padres,
-            'cursoGrados' => $cursoGrados
+            'cursoGrados' => $cursoGrados,
+            'ciudades' => $ciudades,
+            'paises' => $paises
         ]);
     }
 

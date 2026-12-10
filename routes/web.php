@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\ActividadeController;
+use App\Http\Controllers\AlumnoController;
+use App\Http\Controllers\AsistenciaController;
 use App\Http\Controllers\CajaController;
 use App\Http\Controllers\CobroController;
 use App\Http\Controllers\CursoGradoController;
@@ -11,6 +13,7 @@ use App\Http\Controllers\RoleController;
 use App\Http\Controllers\InstitucioneController;
 use App\Http\Controllers\MatriculacioneController;
 use App\Http\Controllers\NiveleController;
+use App\Http\Controllers\PadreController;
 use App\Http\Controllers\UserController;
 
 Route::get('/', function () {
@@ -99,6 +102,16 @@ Route::controller(MatriculacioneController::class)->middleware(['auth:sanctum', 
     Route::put('matriculaciones/{matriculacione}', 'update')->name('matriculaciones.update');
 });
 
+//alumnos
+Route::controller(AlumnoController::class)->middleware(['auth:sanctum', 'verified'])->group(function () {
+    Route::post('alumnos', 'store')->name('alumnos.store');
+});
+
+//padres
+Route::controller(PadreController::class)->middleware(['auth:sanctum', 'verified'])->group(function () {
+    Route::post('padres', 'store')->name('padres.store');
+});
+
 //Cajas
 Route::controller(CajaController::class)
     ->middleware(['auth:sanctum', 'verified'])
@@ -124,10 +137,13 @@ Route::controller(CobroController::class)
         Route::post('/matriculas/{caja}', 'storeMatricula')->name('matriculas.store');
 
         // Más adelante puedes seguir el mismo patrón para cuotas:
-        // Route::get('/cuotas/{caja}', 'createCuota')->name('cuotas.create');
-        // Route::post('/cuotas/{caja}', 'storeCuota')->name('cuotas.store');
+        Route::get('/cuotas/{caja}', 'createCuota')->name('cuotas.create');
+        Route::post('/cuotas/{caja}', 'storeCuota')->name('cuotas.store');
     });
 
-
+//asistencias
+Route::controller(AsistenciaController::class)->middleware(['auth:sanctum', 'verified'])->group(function () {
+    Route::get('asistencias', 'index')->name('asistencias.index');
+});
 
 

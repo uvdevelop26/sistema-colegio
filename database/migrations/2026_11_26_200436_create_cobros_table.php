@@ -12,7 +12,7 @@ return new class extends Migration {
     {
         Schema::create('cobros', function (Blueprint $table) {
             $table->id();
-            $table->string('numero_recibo', 100);
+            $table->string('numero_recibo', 100)->unique();
             $table->date('fecha_pago');
             $table->string('metodo_pago', 100);
             $table->decimal('monto_pagado', 14, 2);

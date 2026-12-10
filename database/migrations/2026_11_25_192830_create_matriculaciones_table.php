@@ -19,8 +19,11 @@ return new class extends Migration
             $table->string('estado_pago', 100);
             $table->string('observacion')->nullable();
             $table->unsignedBigInteger('alumno_id');
+            $table->foreign('alumno_id')->references('id')->on('alumnos')->onDelete('cascade');
             $table->unsignedBigInteger('padre_id');
+            $table->foreign('padre_id')->references('id')->on('padres')->onDelete('cascade');
             $table->unsignedBigInteger('curso_grado_id');
+            $table->foreign('curso_grado_id')->references('id')->on('curso_grados')->onDelete('cascade');
             $table->timestamps();
         });
     }

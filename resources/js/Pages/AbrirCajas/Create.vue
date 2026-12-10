@@ -94,7 +94,7 @@ const submit = () => {
                 </h2>
             </template>
 
-            <div class="max-w-4xl sm:px-6 lg:px-8 h-full w-full overflow-y-auto">
+            <div class="max-w-4xl sm:px-6 lg:px-8 h-full w-full">
                 <div class="bg-white overflow-hidden shadow-xl sm:rounded-lg">
                     <div class="px-6 lg:px-8 w-full">
                         <form @submit.prevent="submit" class="w-full">

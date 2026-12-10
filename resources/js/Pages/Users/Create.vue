@@ -9,6 +9,7 @@ import SelectInput from "@/Components/SelectInput.vue";
 import Icon from '@/Components/Icon.vue';
 import TextArea from '@/Components/TextArea.vue';
 import LoadingButton from '@/Components/LoadingButton.vue';
+import TextDateInput from "@/Components/TextDateInput.vue";
 
 const props = defineProps({
     roles: Array,
@@ -113,7 +114,7 @@ const submit = () => {
                 </h2>
             </template>
             <!-- formulatrio -->
-            <div class="max-w-4xl sm:px-6 lg:px-8 h-full w-full overflow-y-auto">
+            <div class="max-w-4xl sm:px-6 lg:px-8 h-full w-full">
                 <div class="px-6 bg-white overflow-hidden shadow-xl lg:px-8 sm:rounded-lg">
                     <form @submit.prevent="submit" class="w-full">
                         <!-- selecciona rol -->
@@ -163,7 +164,7 @@ const submit = () => {
                                     v-model="form.numero_documento" id="numero_documento" is-mandatory
                                     :error="errors.numero_documento"" />
                                 <!-- fecha de nacimiento -->
-                                <text-input type="date" class="pb-8 w-full lg:w-1/2" label="Fecha Nacimiento"
+                                <text-date-input class="pb-8 w-full lg:w-1/2" label="Fecha Nacimiento"
                                         v-model="form.fecha_nacimiento" is-mandatory id="fecha_nacimiento"
                                         :error="errors.fecha_nacimiento"" />
                                 <!-- correo -->
@@ -200,7 +201,7 @@ const submit = () => {
                             <!-- administrador -->
                             <div v-if="form.role === 1" class="-mb-8 -mr-6 pt-2 w-full flex flex-wrap">
                                 <!-- fecha contratación -->
-                                <text-input type="date" class="pb-8 pr-6 w-full lg:w-1/2" label="Fecha Contratación"
+                                <text-date-input class="pb-8 pr-6 w-full lg:w-1/2" label="Fecha Contratación"
                                     v-model="form.fecha_contratacion_adm" id="fecha_contratacion_adm"
                                     :error="errors.fecha_contratacion_adm"" />
                                 <!-- observación adm -->
@@ -211,7 +212,7 @@ const submit = () => {
                             <!-- profesor -->
                             <div v-if="form.role === 2" class="w-full flex flex-wrap -mb-8 -mr-6 pt-2">
                                 <!-- fecha_contratación -->
-                                <text-input type="date" class="pb-8 pr-6 w-full lg:w-1/2" label="Fecha Contratación"
+                                <text-date-input class="pb-8 pr-6 w-full lg:w-1/2" label="Fecha Contratación"
                                     v-model="form.fecha_contrat_prof" id="fecha_contrat_prof"
                                     :error="errors.fecha_contrat_prof" " />
                                     <!-- formación académica -->
@@ -246,7 +247,7 @@ const submit = () => {
                             <!-- cajeros -->
                             <div v-if="form.role === 4" class="w-full flex flex-wrap -mb-8 -mr-6 pt-2">
                                 <!-- fecha contratación -->
-                                <text-input type="date" class="pb-8 pr-6 w-full lg:w-1/2" label="Fecha Contratación"
+                                <text-date-input class="pb-8 pr-6 w-full lg:w-1/2" label="Fecha Contratación"
                                     v-model="form.fecha_contratacion_caj" id="fecha_contratacion_caj"
                                     :error="errors.fecha_contratacion_caj" " />
                                 <!-- turno -->

@@ -23,4 +23,9 @@ class Cuota extends Model
     {
         return $this->belongsTo(Matriculacione::class, 'matriculacione_id');
     }
+
+    public function cobros()
+    {
+        return $this->hasMany(Cobro::class, 'cuota_id');
+    }
 }

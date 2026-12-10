@@ -28,4 +28,9 @@ class Profesore extends Model
     {
         return $this->hasMany(CursoGrado::class, 'profesore_id');
     }
+
+    public function asistencias()
+    {
+        return $this->hasMany(Asistencia::class, 'profesore_id');
+    }
 }
