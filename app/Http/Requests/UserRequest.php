@@ -16,6 +16,15 @@ class UserRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        if ($this->has('numero_documento') && is_string($this->numero_documento)) {
+            $this->merge([
+                'numero_documento' => str_replace('.', '', trim($this->numero_documento)),
+            ]);
+        }
+    }
+
     /**
      * Get the validation rules that apply to the request.
      *
@@ -41,10 +50,11 @@ class UserRequest extends FormRequest
             'sexo' => ['required', Rule::in(['M', 'F'])],
             'tipo_documento' => ['required', 'string', 'max:20'],
             'numero_documento' => [
-                'required',
+                'nullable',
                 'string',
+                'regex:/^[0-9]+$/',
                 'max:20',
-                Rule::unique('personas', 'numero_documento')->ignore($personaId)
+                //Rule::unique('personas', 'numero_documento')->ignore($personaId)
             ],
             'fecha_nacimiento' => ['required', 'date', 'before:today'],
             'correo' => [
@@ -53,7 +63,7 @@ class UserRequest extends FormRequest
                 'email',
                 'max:100',
             ],
-            'telefono' => ['nullable', 'string', 'max:20'],
+            'telefono' => ['required', 'string', 'max:20'],
             'direccion' => ['nullable', 'string', 'max:255'],
             'ciudade_id' => ['required', 'integer', 'exists:ciudades,id'],
             // CAMPOS CONDICIONALES DE PERFILES 
@@ -92,7 +102,6 @@ class UserRequest extends FormRequest
                 'max:50'
             ],
             'observacion_caj' => ['nullable', 'string', 'max:255'],
-
             // TABLA USERS 
             'username' => [
                 'required',
@@ -106,13 +115,26 @@ class UserRequest extends FormRequest
                 'max:255',
                 Rule::unique('users', 'slug')->ignore($userId)
             ],
-
             // La contraseña es opcional al actualizar (si viene vacía, no se exige)
-            'password' => ['nullable', 'string', 'min:8', 'max:100'],
-
+            'password' => [
+                $this->isMethod('POST') ? 'required' : 'nullable',
+                'string',
+                'min:8',
+                'max:100',
+                'confirmed'
+            ],
+            'password_confirmation' => [
+                $this->isMethod('POST') ? 'required' : 'nullable',
+                'string',
+            ],
             'estado' => ['required', 'string', 'max:50', Rule::in(['activo', 'inactivo', 'suspendido'])]
         ];
+    }
 
-
+    public function messages(): array
+    {
+        return [
+            'numero_documento.regex' => 'El número de documento solo debe contener dígitos sin puntos ni guiones.',
+        ];
     }
 }

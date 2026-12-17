@@ -22,7 +22,7 @@ class PersonaFactory extends Factory
             'nombre' => $this->faker->firstName(),
             'apellido' => $this->faker->lastName(),
             'sexo' => $this->faker->randomElement([Sexo::Masculino, Sexo::Femenino]),
-            'tipo_documento' => $this->faker->randomElement(['DNI', 'Pasaporte', 'Cédula']),
+            'tipo_documento' => $this->faker->randomElement(['cedula', 'pasaporte', 'otro']),
             'numero_documento' => $this->faker->unique()->numerify('########'),
             'fecha_nacimiento' => $this->faker->date(),
             'correo' => $this->faker->unique()->safeEmail(),

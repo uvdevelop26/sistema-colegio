@@ -91,6 +91,7 @@ Route::controller(ActividadeController::class)->middleware(['auth:sanctum', 'ver
     Route::get('actividades', 'index')->name('actividades.index');
     Route::post('actividades', 'store')->name('actividades.store');
     Route::put('actividades/{actividade}', 'update')->name('actividades.update');
+    Route::delete('actividades/{actividade}', 'destroy')->name('actividades.destroy');
 });
 
 //matriculaciones
@@ -144,6 +145,7 @@ Route::controller(CobroController::class)
 //asistencias
 Route::controller(AsistenciaController::class)->middleware(['auth:sanctum', 'verified'])->group(function () {
     Route::get('asistencias', 'index')->name('asistencias.index');
+    Route::post('asistencias', 'store')->name('asistencias.store');
 });
 
 

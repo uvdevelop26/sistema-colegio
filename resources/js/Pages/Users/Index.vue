@@ -8,11 +8,17 @@ import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
 import GradientLink from '@/Components/GradientLink.vue';
 import Icon from '@/Components/Icon.vue';
+import SelectInput from '@/Components/SelectInput.vue';
 import TableContainer from '@/Components/TableContainer.vue';
 import SearchInput from '@/Components/SearchInput.vue';
+import Pagination from '@/Components/Pagination.vue';
 
 const props = defineProps({
     users: {
+        type: Array,
+        default: () => [],
+    },
+    roles: {
         type: Array,
         default: () => [],
     },
@@ -25,16 +31,19 @@ const props = defineProps({
 //busqueda de usuarios
 const form = reactive({
     search: props.filters.search ?? '',
+    role: props.filters.role ?? '',
+    page: 1
 });
 
 const mostrarSugerencias = ref(false);
 
 const opcionesBusqueda = computed(() =>
-    props.users.map((user) => ({
+    props.users.data.map((user) => ({
         id: user.id,
         nombreCompleto: `${user.persona?.nombre ?? ''} ${user.persona?.apellido ?? ''}`.trim(),
         username: user.username ?? '',
         documento: user.persona?.numero_documento ?? '',
+        role: user.roles[0]?.nombre ?? ''
     }))
 );
 
@@ -64,15 +73,25 @@ const ejecutarBusqueda = () => {
 
     router.get(
         route('users.index'),
-        { search: form.search.trim() || undefined },
+        {
+            search: form.search.trim() || undefined,
+            role: form.role || undefined,
+        },
         {
             preserveState: true,
             preserveScroll: true,
             replace: true,
+            only: ['users', 'filters'],
         }
     );
 };
 
+const mostrarTodo = () => {
+    form.search = "";
+    form.role = "";
+    form.page = 1;
+    ejecutarBusqueda();
+};
 
 
 //estilos para el badge de estado
@@ -100,20 +119,23 @@ const estadoBadgeClass = (estadoName) => {
             </h2>
         </template>
 
-
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 h-full w-full overflow-y-auto">
             <!-- buscar y agregar barra -->
             <div class="mb-3 md:flex md:items-center md:gap-3">
-                <div class="flex flex-col gap-1 md:flex-row md:w-full">
+                <div class="flex flex-col gap-1 md:flex-row md:w-full md:items-center">
+                    <!-- ícono search -->
+                    <div
+                        class="h-9 w-9 flex items-center justify-center rounded-full shadow-md shrink-0 bg-escuela-gradiente">
+                        <icon name="search" class="z-10 w-4 h-4 fill-white" />
+                    </div>
+                    <!-- filtrar por nombre de usuario -->
                     <div class="relative md:flex-1">
                         <label for="search_user" class="text-gray-600 text-sm relative block">
-                            <icon name="search"
-                                class="absolute left-2.5 top-1/2 -translate-y-1/2 z-10 w-4 h-4 fill-sky-700" />
                             <input id="search_user" v-model="form.search" type="text" name="search_user"
                                 autocomplete="off" placeholder="Buscar por usuario o nombre..."
                                 @focus="mostrarSugerencias = true" @input="mostrarSugerencias = true"
                                 @keydown.enter.prevent="ejecutarBusqueda" @keydown.esc="mostrarSugerencias = false"
-                                class="border-gray-300 w-full pl-8 pr-4 py-2 focus:border-sky-600 focus:ring-sky-600 rounded-md shadow-sm placeholder:text-xs placeholder:italic" />
+                                class="border-gray-300 w-full px-4 py-2 focus:border-sky-600 focus:ring-sky-600 rounded-md shadow-sm placeholder:text-xs placeholder:italic" />
                         </label>
                         <ul v-if="sugerencias.length > 0"
                             class="absolute z-20 mt-1 w-full bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-y-auto divide-y divide-gray-100">
@@ -128,34 +150,50 @@ const estadoBadgeClass = (estadoName) => {
                             </li>
                         </ul>
                     </div>
+                    <!-- filtrar por rol -->
                     <div class="relative md:flex-1">
-                        <label for="search_user" class="text-gray-600 text-sm relative block">
-                            <icon name="search"
-                                class="absolute left-2.5 top-1/2 -translate-y-1/2 z-10 w-4 h-4 fill-sky-700" />
-                            <input id="search_user" type="text" name="search_user" autocomplete="off"
-                                placeholder="filtrar por rol del usuario"
-                                class="border-gray-300 w-full pl-8 pr-4 py-2 focus:border-sky-600 focus:ring-sky-600 rounded-md shadow-sm placeholder:text-xs placeholder:italic" />
-                        </label>
+                        <select-input class="relative md:flex-1" v-model="form.role" id="search_role">
+                            <option :value="null" selected>-- Todos los roles --</option>
+                            <option v-for="role in roles" :key="role.id" :value="role.nombre">
+                                {{ role.nombre }}
+                            </option>
+                        </select-input>
                     </div>
                 </div>
-                <!-- buscar y agregar -->
-                <div class="text-end md:shrink-0">
+                <!-- buscar y limpiar -->
+                <div class="text-end md:shrink-0 mt-1 lg:mt-0">
                     <PrimaryButton type="button" class="shrink-0 mr-1" @click="ejecutarBusqueda">
                         <span class="relative z-10 text-xs font-semibold">&nbsp;Buscar</span>
                     </PrimaryButton>
-                    <GradientLink href="/users/create" class="shrink-0 mt-1 ml-auto md:mt-0">
-                        <icon name="plus" class="relative z-10 block w-2 h-2 fill-white" />
-                        <span class="relative z-10 text-xs font-semibold">&nbsp;Agregar</span>
-                    </GradientLink>
+                    <button type="button" @click="mostrarTodo"
+                        class="inline-flex px-4 py-2 bg-gray-700 font-semibold text-xs text-white items-center rounded-2xl hover:bg-gray-600 focus:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 transition ease-in-out duration-150 active:bg-gray-900 focus:ring-gray-500">
+                        Ver todo
+                    </button>
                 </div>
             </div>
             <!-- tabla -->
-            <div class="overflow-hidden sm:rounded-lg">
+            <div class="overflow-hidden">
+                <div
+                    class="h-11 px-6 bg-white border-l border-gray-500 shadow flex items-center justify-between lg:px-8">
+                    <span class="text-xs text-gray-600 text-wrap">Lista de Usuarios - Sistema Colegio NSH</span>
+                    <div class="flex h-full items-center">
+                        <!-- botón descargar -->
+                        <button type="button"
+                            class="h-8 w-8 mr-2 rounded-full shrink-0 shadow-md overflow-hidden inline-flex items-center justify-center bg-white hover:bg-gray-100 border border-gray-700 focus:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 disabled:opacity-50 transition ease-in-out duration-150">
+                            <Icon name="descarga" class="relative z-10 block w-4 h-auto fill-gray-700" />
+                        </button>
+                        <!-- link agregar -->
+                        <Link href="/users/create"
+                            class="h-8 w-8 rounded-full shrink-0 shadow-md overflow-hidden inline-flex items-center justify-center bg-white hover:bg-gray-100 border border-gray-700 focus:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 disabled:opacity-50 transition ease-in-out duration-150">
+                            <icon name="plus" class="relative z-10 block w-3 h-auto fill-gray-700" />
+                        </Link>
+                    </div>
+                </div>
                 <div class="w-full overflow-x-auto rounded-md">
                     <table
                         class="w-full whitespace-nowrap border-separate border-spacing-y-2 text-sm rounded-md shadow-md">
                         <tbody>
-                            <tr v-for="(user, index) in users" class="hover:bg-gray-200 transition-colors shadow group">
+                            <tr v-for="(user, index) in users.data" class="hover:bg-gray-200 transition-colors shadow group">
                                 <td class="border-t max-w-7 bg-white rounded-l-xl group-hover:bg-gray-100">
                                     <Link :href="route('users.show', user.slug)"
                                         class="px-6 py-4 flex items-center focus:text-indigo-500">
@@ -199,7 +237,8 @@ const estadoBadgeClass = (estadoName) => {
                         </tbody>
                     </table>
                 </div>
-            </div class="overflow-hidden sm:rounded-lg">
+                <pagination class="mt-2" :links="users.links" @change-page="page => form.page = page" />
+            </div>
         </div>
     </AppLayout>
 </template>

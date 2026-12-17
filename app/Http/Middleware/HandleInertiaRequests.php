@@ -32,9 +32,14 @@ class HandleInertiaRequests extends Middleware
     {
         return [
             ...parent::share($request),
-            'ziggy' => fn () => [
+            'ziggy' => fn() => [
                 ...(new Ziggy)->toArray(),
                 'location' => $request->url(),
+            ],
+            'flash' => [
+                'exito' => fn() => $request->session()->get('exito'),
+                'error' => fn() => $request->session()->get('error'),
+                'advertencia' => fn() => $request->session()->get('advertencia'),
             ],
         ];
     }

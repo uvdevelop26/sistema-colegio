@@ -88,10 +88,10 @@ class User extends Authenticatable
     //scope filter
     public function scopeFilter($query, array $filters)
     {
+        // Buscar por nombre de usuario, nombre, apellido o documento
         $query->when($filters['search'] ?? null, function ($query, $search) {
             $query->where(function ($query) use ($search) {
                 $query->where('username', 'like', "%{$search}%")
-                ->orWhere('estado', 'like', "%{$search}%")
                     ->orWhereHas('persona', function ($query) use ($search) {
                         $query->where('nombre', 'like', "%{$search}%")
                             ->orWhere('apellido', 'like', "%{$search}%")
@@ -99,5 +99,14 @@ class User extends Authenticatable
                     });
             });
         });
+
+        // Filtrar por rol
+        $query->when($filters['role'] ?? null, function ($query, $role) {
+            $query->whereHas('roles', function ($query) use ($role) {
+                $query->where('nombre', $role);
+            });
+        });
+
+        return $query;
     }
 }

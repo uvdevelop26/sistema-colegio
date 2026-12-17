@@ -25,15 +25,21 @@ class UserController extends Controller
      */
     public function index(Request $request)
     {
-        $queries = ['search'];
+        $queries = ['search', 'role'];
+
+        $roles = Role::query()
+            ->orderBy('nombre')
+            ->get(['id', 'nombre']);
 
         $users = User::orderBy('id', 'desc')
             ->with('persona.ciudade', 'roles')
             ->filter($request->only($queries))
-            ->get();
+            ->paginate(8);
+
 
         return Inertia::render('Users/Index', [
             'users' => $users,
+            'roles' => $roles,
             'filters' => $request->all($queries)
         ]);
     }
@@ -55,10 +61,16 @@ class UserController extends Controller
             ->orderBy('nombre')
             ->get(['id', 'nombre']);
 
+        $personas = Persona::query()
+            ->orderBy('id')
+            ->with(['ciudade.paise'])
+            ->get();
+
         return Inertia::render('Users/Create', [
             'ciudades' => $ciudades,
             'paises' => $paises,
-            'roles' => $roles
+            'roles' => $roles,
+            'personas' => $personas
         ]);
     }
 
@@ -67,58 +79,105 @@ class UserController extends Controller
      */
     public function store(UserRequest $request)
     {
-        // Usamos una transacción para garantizar que si algo falla, no se guarde nada a medias
         DB::transaction(function () use ($request) {
 
-            // Almacenar persona
-            $persona = Persona::create([
-                'nombre' => $request->nombre,
-                'apellido' => $request->apellido,
-                'sexo' => $request->sexo,
-                'tipo_documento' => $request->tipo_documento,
-                'numero_documento' => $request->numero_documento,
-                'fecha_nacimiento' => $request->fecha_nacimiento,
-                'correo' => $request->correo,
-                'telefono' => $request->telefono,
-                'direccion' => $request->direccion,
-                'ciudade_id' => $request->ciudade_id,
-            ]);
+            // 1. Buscar si la persona ya existe
+            $persona = Persona::firstOrCreate(
+                [
+                    'numero_documento' => $request->numero_documento,
+                ],
+                [
+                    'nombre' => $request->nombre,
+                    'apellido' => $request->apellido,
+                    'sexo' => $request->sexo,
+                    'tipo_documento' => $request->tipo_documento,
+                    'fecha_nacimiento' => $request->fecha_nacimiento,
+                    'correo' => $request->correo,
+                    'telefono' => $request->telefono,
+                    'direccion' => $request->direccion,
+                    'ciudade_id' => $request->ciudade_id,
+                ]
+            );
 
-            // Obtener el nombre del rol para la condicional
-            $role = Role::find($request->role);
-            $roleName = strtolower($role->nombre ?? '');
+            // 2. Obtener el rol seleccionado
+            $role = Role::findOrFail($request->role);
 
-            // Almacenar datos específicos según el rol
-            if ($roleName === 'administrador') {
-                Administradore::create([
-                    'fecha_contratacion' => $request->fecha_contratacion_adm,
-                    'observacion' => $request->observacion_adm,
-                    'persona_id' => $persona->id,
-                ]);
-            } elseif ($roleName === 'profesor') {
-                Profesore::create([
-                    'fecha_contratacion' => $request->fecha_contrat_prof,
-                    'formacion_academica' => $request->formacion_academica,
-                    'especialidad' => $request->especialidad,
-                    'observacion' => $request->observacion_prof,
-                    'persona_id' => $persona->id,
-                ]);
-            } elseif ($roleName === 'padre') {
-                Padre::create([
-                    'parentesco' => $request->parentesco,
-                    'observacion' => $request->observacion_padre,
-                    'persona_id' => $persona->id,
-                ]);
-            } elseif ($roleName === 'cajero') {
-                Cajero::create([
-                    'fecha_contratacion' => $request->fecha_contratacion_caj,
-                    'turno' => $request->turno,
-                    'observacion' => $request->observacion_caj,
-                    'persona_id' => $persona->id,
+            // 3. Comprobar si la persona ya tiene un usuario
+            // asociado al mismo rol
+            $usuarioExistente = User::where('persona_id', $persona->id)
+                ->whereHas('roles', function ($query) use ($role) {
+                    $query->where('roles.id', $role->id);
+                })
+                ->exists();
+
+            if ($usuarioExistente) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'role' => 'Esta persona ya tiene un usuario con el rol seleccionado.',
                 ]);
             }
 
-            // Guardar datos de usuario
+            // 4. Crear el perfil correspondiente si todavía no existe
+            switch ($role->id) {
+
+                case Role::ADMINISTRADOR:
+
+                    $persona->administradores()->firstOrCreate(
+                        [],
+                        [
+                            'fecha_contratacion' => $request->fecha_contratacion_adm,
+                            'observacion' => $request->observacion_adm,
+                        ]
+                    );
+
+                    break;
+
+                case Role::PROFESOR:
+
+                    $persona->profesores()->firstOrCreate(
+                        [],
+                        [
+                            'fecha_contratacion' => $request->fecha_contrat_prof,
+                            'formacion_academica' => $request->formacion_academica,
+                            'especialidad' => $request->especialidad,
+                            'observacion' => $request->observacion_prof,
+                        ]
+                    );
+
+                    break;
+
+                case Role::PADRE: //padre
+
+                    $persona->padres()->firstOrCreate(
+                        [],
+                        [
+                            'parentesco' => $request->parentesco,
+                            'observacion' => $request->observacion_padre,
+                        ]
+                    );
+
+                    break;
+
+                case Role::CAJERO:
+
+                    $persona->cajeros()->firstOrCreate(
+                        [],
+                        [
+                            'fecha_contratacion' => $request->fecha_contratacion_caj,
+                            'turno' => $request->turno,
+                            'observacion' => $request->observacion_caj,
+                        ]
+                    );
+
+                    break;
+
+                default:
+
+                    throw \Illuminate\Validation\ValidationException::withMessages([
+                        'role' => 'El rol seleccionado no es válido.',
+                    ]);
+            }
+
+            // 5. Crear el usuario
             $user = User::create([
                 'username' => $request->username,
                 'slug' => $request->slug,
@@ -127,12 +186,14 @@ class UserController extends Controller
                 'persona_id' => $persona->id,
             ]);
 
-            // Usamos el ID del rol recibido directamente del request
-            $user->roles()->attach($request->role);
+            // 6. Asignar el rol al usuario
+            $user->roles()->attach($role->id);
+
         });
 
-        // Redirección con mensaje de éxito (ajusta la ruta según tu estructura)
-        return redirect()->route('users.index');
+        // 7. Redireccionar después de completar la transacción
+        return Redirect::route('users.index')
+            ->with('exito', 'Usuario guardado con éxito.');
     }
 
     /**
@@ -157,20 +218,20 @@ class UserController extends Controller
         $user->load(['persona.ciudade', 'roles']);
 
         $role = $user->roles->first();
-        $roleName = strtolower($role->nombre ?? '');
+        $role_id = $role->id ?? null;
 
         // Buscamos el perfil específico usando ->first() para que devuelva un objeto único y no una colección
         $perfilEspecifico = null;
 
         if ($persona = $user->persona) {
-            if ($roleName === 'administrador') {
-                $perfilEspecifico = $persona->administradores()->first(); // <- Usamos first()
-            } elseif ($roleName === 'profesor') {
-                $perfilEspecifico = $persona->profesores()->first(); // <- Usamos first()
-            } elseif ($roleName === 'padre') {
-                $perfilEspecifico = $persona->padres()->first(); // <- Usamos first()
-            } elseif ($roleName === 'cajero') {
-                $perfilEspecifico = $persona->cajeros()->first(); // <- Usamos first()
+            if ($role_id === 1) {
+                $perfilEspecifico = $persona->administradores()->first();
+            } elseif ($role_id === 2) {
+                $perfilEspecifico = $persona->profesores()->first();
+            } elseif ($role_id === 3) {
+                $perfilEspecifico = $persona->padres()->first();
+            } elseif ($role_id === 4) {
+                $perfilEspecifico = $persona->cajeros()->first();
             }
         }
 
@@ -229,13 +290,36 @@ class UserController extends Controller
     /**
      * Update the specified resource in storage.
      */
+
     public function update(UserRequest $request, User $user)
     {
         DB::transaction(function () use ($request, $user) {
 
-            $persona = $user->persona;
+            // 1. Obtener y bloquear la persona para evitar
+            // operaciones simultáneas sobre sus usuarios.
+            $persona = Persona::whereKey($user->persona_id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-            // 1. Actualizar datos base de la persona
+            // 2. Obtener el rol seleccionado mediante su ID.
+            $role = Role::findOrFail($request->role);
+
+            // 3. Comprobar que la persona no tenga otro usuario
+            // con el mismo rol (excluyendo el usuario actual).
+            $usuarioExistente = User::where('persona_id', $persona->id)
+                ->where('id', '!=', $user->id)
+                ->whereHas('roles', function ($query) use ($role) {
+                    $query->where('roles.id', $role->id);
+                })
+                ->exists();
+
+            if ($usuarioExistente) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'role_id' => 'Esta persona ya tiene otro usuario con el rol seleccionado.',
+                ]);
+            }
+
+            // 4. Actualizar los datos personales.
             $persona->update([
                 'nombre' => $request->nombre,
                 'apellido' => $request->apellido,
@@ -249,67 +333,79 @@ class UserController extends Controller
                 'ciudade_id' => $request->ciudade_id,
             ]);
 
-            // 2. Obtener el nombre del nuevo rol seleccionado
-            $role = Role::find($request->role);
-            $roleName = strtolower($role->nombre ?? '');
+            // 5. Actualizar o crear únicamente el perfil
+            // correspondiente al nuevo rol seleccionado.
+            switch ($role->id) {
 
-            // 3. Limpiar perfiles anteriores por si el usuario cambió de rol en la edición
-            // (Opcional pero recomendado para evitar datos huérfanos de roles viejos)
-            $persona->administradores()->delete();
-            $persona->profesores()->delete();
-            $persona->padres()->delete();
-            $persona->cajeros()->delete();
+                case Role::ADMINISTRADOR:
 
-            // 4. Crear el perfil específico correspondiente al nuevo rol
-            if ($roleName === 'administrador') {
-                Administradore::create([
-                    'fecha_contratacion' => $request->fecha_contratacion_adm,
-                    'observacion' => $request->observacion_adm,
-                    'persona_id' => $persona->id,
-                ]);
-            } elseif ($roleName === 'profesor') {
-                Profesore::create([
-                    'fecha_contratacion' => $request->fecha_contratacion_prof, // Corregido el nombre del campo
-                    'formacion_academica' => $request->formacion_academica,
-                    'especialidad' => $request->especialidad,
-                    'observacion' => $request->observacion_prof,
-                    'persona_id' => $persona->id,
-                ]);
-            } elseif ($roleName === 'padre') {
-                Padre::create([
-                    'parentesco' => $request->parentesco,
-                    'observacion' => $request->observacion_padre,
-                    'persona_id' => $persona->id,
-                ]);
-            } elseif ($roleName === 'cajero') {
-                Cajero::create([
-                    'fecha_contratacion' => $request->fecha_contratacion_caj,
-                    'turno' => $request->turno,
-                    'observacion' => $request->observacion_caj,
-                    'persona_id' => $persona->id,
-                ]);
+                    $persona->administradores()->updateOrCreate([], [
+                        'fecha_contratacion' => $request->fecha_contratacion_adm,
+                        'observacion' => $request->observacion_adm,
+                    ]);
+
+                    break;
+
+                case Role::PROFESOR:
+
+                    $persona->profesores()->updateOrCreate([], [
+                        'fecha_contratacion' => $request->fecha_contratacion_prof,
+                        'formacion_academica' => $request->formacion_academica,
+                        'especialidad' => $request->especialidad,
+                        'observacion' => $request->observacion_prof,
+                    ]);
+
+                    break;
+
+                case Role::PADRE:
+
+                    $persona->padres()->updateOrCreate([], [
+                        'parentesco' => $request->parentesco,
+                        'observacion' => $request->observacion_padre,
+                    ]);
+
+                    break;
+
+                case Role::CAJERO:
+
+                    $persona->cajeros()->updateOrCreate([], [
+                        'fecha_contratacion' => $request->fecha_contratacion_caj,
+                        'turno' => $request->turno,
+                        'observacion' => $request->observacion_caj,
+                    ]);
+
+                    break;
+
+                default:
+
+                    throw \Illuminate\Validation\ValidationException::withMessages([
+                        'role' => 'El rol seleccionado no es válido.',
+                    ]);
             }
 
-            // 5. Preparar datos de usuario (Contraseña opcional)
+            // 6. Preparar los datos del usuario.
             $userData = [
                 'username' => $request->username,
                 'slug' => $request->slug,
                 'estado' => $request->estado,
             ];
 
-            // Solo actualizamos la contraseña si el usuario escribió una nueva en el formulario
+            // Actualizar la contraseña solamente si se proporciona una nueva.
             if ($request->filled('password')) {
                 $userData['password'] = Hash::make($request->password);
             }
 
             $user->update($userData);
 
-            // 6. Sincronizar el rol (sync evita duplicados en la tabla pivot role_user)
-            $user->roles()->sync([$request->role]);
+            // 7. Sincronizar el rol del usuario.
+            $user->roles()->sync([$role->id]);
+
         });
 
-        return redirect()->route('users.index');
+        return Redirect::route('users.show', $user)
+            ->with('exito', 'Usuario actualizado con éxito.');
     }
+
     /**
      * Remove the specified resource from storage.
      */
@@ -317,8 +413,12 @@ class UserController extends Controller
     {
         $user = User::find($id);
 
+        if ($user->username === 'admin') {
+            return Redirect::back()->with('error', 'No puedes eliminar este usuario');
+        }
+
         $user->delete();
 
-        return Redirect::route('users.index');
+        return Redirect::route('users.index')->with('exito', 'Usuario eliminado con éxito');
     }
 }
